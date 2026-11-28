@@ -1,6 +1,7 @@
 """Pytest fixtures for BuildingPulse test suite."""
 
 from typing import Generator
+from fastapi.testclient import TestClient
 import pytest
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
@@ -9,6 +10,8 @@ from sqlalchemy.pool import StaticPool
 
 from app.db.base import Base
 from app.db.models import Building
+from app.db.session import get_db
+from app.main import app
 
 
 @pytest.fixture(scope="session")
@@ -47,6 +50,18 @@ def db_session(test_engine: Engine) -> Generator[Session, None, None]:
         if transaction.is_active:
             transaction.rollback()
         connection.close()
+
+
+@pytest.fixture
+def client(db_session: Session) -> Generator[TestClient, None, None]:
+    """FastAPI TestClient with database session overridden to isolated test transaction."""
+    def override_get_db() -> Generator[Session, None, None]:
+        yield db_session
+
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
 
 
 @pytest.fixture

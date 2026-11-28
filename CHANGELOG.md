@@ -2,6 +2,48 @@
 
 All notable changes to the BuildingPulse project will be documented in this file.
 
+## [0.2.0] - Phase 2: Ingestion API, Building Endpoints & Telemetry Loaders
+
+### Added
+- **`app/schemas/__init__.py`**:
+  Package index exporting Pydantic request and response schemas for buildings, readings, and health checks.
+- **`app/schemas/building.py`**:
+  Defines `BuildingBase`, `BuildingCreate`, and `BuildingResponse` with field validation for geographic coordinates and floor areas.
+- **`app/schemas/reading.py`**:
+  Defines `ReadingCreate`, `ReadingResponse`, and `ReadingBatchResponse` for single telemetry records and batch metrics.
+- **`app/schemas/health.py`**:
+  Defines `HealthResponse` schema returning service status, database connectivity flag, and semantic version.
+- **`app/api/deps.py`**:
+  Implements FastAPI dependency injection (`SessionDep`) for transactional SQLAlchemy sessions.
+- **`app/api/v1/__init__.py`**:
+  Package marker for v1 REST API routing modules.
+- **`app/api/v1/health.py`**:
+  Implements `GET /health` checking database liveness via `SELECT 1`, returning 200 OK or 503 Service Unavailable.
+- **`app/api/v1/buildings.py`**:
+  Implements `GET /buildings` (with pagination and `site_id` filter), `GET /buildings/{id}`, and `GET /buildings/{id}/readings` with start/end time range filters.
+- **`app/api/v1/readings.py`**:
+  Implements polymorphic `POST /readings` supporting single ingestion (strict 409 on duplicate, 404 on missing building) and batch ingestion (deduplicating and reporting counts).
+- **`app/api/v1/router.py`**:
+  Aggregates health, building, and reading sub-routers into a unified v1 router.
+- **`app/main.py`**:
+  FastAPI application instance with lifespan management, CORS middleware, and API route registrations.
+- **`scripts/load_buildings.py`**:
+  CLI utility to parse and ingest real BDG2 `metadata.csv` records into the database with batch commits and structured logging.
+- **`tests/test_api_health.py`**:
+  Pytest suite covering healthy database checks and degraded database 503 responses.
+- **`tests/test_api_buildings.py`**:
+  Pytest suite validating building listing, pagination, site filtering, single retrieval, 404 errors, and time-filtered readings queries.
+- **`tests/test_api_readings.py`**:
+  Pytest suite validating single reading creation, duplicate conflicts (409), unknown building rejection, batch ingestion with deduplication, and empty batches.
+- **`tests/test_load_buildings.py`**:
+  Pytest suite verifying CSV string/float parsing helpers, batch loading, and idempotency.
+
+### Changed
+- **`tests/conftest.py`**:
+  Added FastAPI `TestClient` fixture with dependency override pointing to isolated in-memory test database sessions.
+
+---
+
 ## [0.1.0] - Phase 1: Project Structure, Database Models & Initialization
 
 ### Added
