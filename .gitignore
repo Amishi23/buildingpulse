@@ -231,3 +231,5 @@ data/raw/
 *.sqlite3
 *.sqlite3-journal
 buildingpulse.db
+
+data/ground_truth.csv

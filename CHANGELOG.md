@@ -2,6 +2,34 @@
 
 All notable changes to the BuildingPulse project will be documented in this file.
 
+## [0.4.0] - Phase 4: Fault Injection with Ground Truth
+
+### Added
+- **`app/simulator/faults.py`**:
+  Implements `FaultType`, `SeverityLabel`, stateful `Fault`, and `FaultInjector` supporting reproducible fault generation (spike, stuck_sensor, drift, dropout), baseline protection, non-overlapping scheduling, and ground-truth CSV export.
+- **`app/simulator/__init__.py`**:
+  Exported `Fault`, `FaultInjector`, `FaultType`, and `SeverityLabel`.
+- **`scripts/replay.py`**:
+  Added CLI arguments `--inject-faults`, `--seed`, `--faults-per-building`, `--truth-out`, and `--reset-db` with schema reset logic and batch transformation integration.
+- **`tests/test_faults.py`**:
+  Unit and integration tests verifying fault reproducibility, baseline preservation, non-overlap, cross-batch state continuity, and ground truth schema compliance.
+
+## [0.3.0] - Phase 3: Telemetry Replay Simulator
+
+### Added
+- **`requirements.txt`**:
+  Added `pandas>=2.2.0` for time-series extraction, melting, and weather joins.
+- **`app/simulator/__init__.py`**:
+  Package index exporting simulation loaders (`load_and_melt_electricity`, `load_weather_data`, `prepare_replay_frame`, `select_best_buildings`) and `ReplayStreamer`.
+- **`app/simulator/loader.py`**:
+  Implements memory-efficient extraction with `usecols`, data-driven building selection based on non-zero density, melting to long format with NaN dropping, and weather joins.
+- **`app/simulator/streamer.py`**:
+  Replay streaming engine with speed multiplier pacing, exponential backoff retries, batch transform hook for Phase 4 fault injection, and dry-run mode.
+- **`scripts/replay.py`**:
+  CLI driver supporting `--buildings`, `--count`, `--start-date`, `--hours`, `--limit`, `--batch-size`, `--speed`, and `--dry-run`.
+- **`tests/test_simulator.py`**:
+  Test suite validating column discovery, building quality ranking, melting, weather alignment, speed pacing, transform callbacks, retries, and CLI execution.
+
 ## [0.2.0] - Phase 2: Ingestion API, Building Endpoints & Telemetry Loaders
 
 ### Added
